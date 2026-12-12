@@ -1,5 +1,5 @@
 // Bump VERSION on every release: that is what makes tablets offer the update.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `mathe-${VERSION}`;
 const FILES = [
   './',

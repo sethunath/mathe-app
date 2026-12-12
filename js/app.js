@@ -61,10 +61,14 @@ navigator.storage?.persist?.();
 
 if ('serviceWorker' in navigator) {
   const banner = document.getElementById('update-banner');
+  let updateRequested = false;
   navigator.serviceWorker.register('sw.js').then((reg) => {
     const offer = (sw) => {
       banner.hidden = false;
-      document.getElementById('update-btn').onclick = () => sw.postMessage('skipWaiting');
+      document.getElementById('update-btn').onclick = () => {
+        updateRequested = true;
+        sw.postMessage('skipWaiting');
+      };
     };
     if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
     reg.addEventListener('updatefound', () => {
@@ -74,10 +78,10 @@ if ('serviceWorker' in navigator) {
       });
     });
   });
-  let reloading = false;
+  // Reload only for a tapped update; the first install also fires controllerchange (clients.claim).
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (reloading) return;
-    reloading = true;
+    if (!updateRequested) return;
+    updateRequested = false;
     location.reload();
   });
 }
