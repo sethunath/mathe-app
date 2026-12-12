@@ -1,5 +1,5 @@
 // Bump VERSION on every release: that is what makes tablets offer the update.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = `mathe-${VERSION}`;
 const FILES = [
   './',
@@ -19,7 +19,9 @@ const FILES = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
+  // cache: 'reload' skips the browser's HTTP cache (GitHub Pages sends max-age=600),
+  // otherwise a new version could be installed with the old files.
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))));
 });
 
 self.addEventListener('activate', (e) => {
